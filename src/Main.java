@@ -26,11 +26,11 @@ public class Main {
 
         // Test 2 scoring
         System.out.println("\nScoring test");
-        Card[] hand = { new Card("A", "S"), new Card("K", "H") }; // 11 + 10 = 21
+        Card[] hand = {new Card("A", "S"), new Card("K", "H")}; // 11 + 10 = 21
         System.out.println("A+K vs target 21 (expect -4): " + Scoring.calculateScore(hand, 2, 21));
         System.out.println("A+K vs target 30 (expect 9): " + Scoring.calculateScore(hand, 2, 30));
 
-        Card[] bust = { new Card("10", "S"), new Card("K", "H"), new Card("5", "D") }; // 25
+        Card[] bust = {new Card("10", "S"), new Card("K", "H"), new Card("5", "D")}; // 25
         System.out.println("25 vs target 20 (expect 15): " + Scoring.calculateScore(bust, 3, 20));
 
         // Test 3 player bag and leaderboard
@@ -44,9 +44,35 @@ public class Main {
         alice.addWin();
         bob.addMatch(30);
 
-        System.out.println("Player count (expect 2):" + board.getPlayerCount());
+        System.out.println("Player count (expect 2): " + board.getPlayerCount());
         board.displayLeaderboard();
         alice.displayHistory();
+
+        // Test 4: Player History Interface
+        System.out.println("\n--- Player History Test ---");
+
+        // Create PlayerHistory using the interface
+        PlayerHistoryInterface history = new PlayerHistory(board);
+
+        // Test 1: Search for an existing player
+        System.out.println("\nTest 1: Search Player");
+        history.searchPlayer("Alice");
+
+        // Test 2: Compare two existing players
+        System.out.println("\nTest 2: Compare Players");
+        history.comparePlayers("Alice", "Bob");
+
+        // Test 3: Find players with more than 0 wins
+        System.out.println("\nTest 3: Players Above Wins");
+        history.playersAboveWins(0);
+
+        // Test 4: Search for a player who does not exist
+        System.out.println("\nTest 4: Search Missing Player");
+        history.searchPlayer("Charlie");
+
+        // Test 5: Compare players where one does not exist
+        System.out.println("\nTest 5: Compare Missing Player");
+        history.comparePlayers("Alice", "Charlie");
         ///////////////////////////////////////////////////
     }
 }

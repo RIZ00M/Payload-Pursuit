@@ -1,5 +1,5 @@
 public interface PlayerInterface {
-    // Getters
+    // Getters For Player Information
     String getName();
 
     int getTotalWins();
