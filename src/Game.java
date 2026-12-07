@@ -34,63 +34,35 @@ public class Game {
 
             Deck deck = new Deck();
 
-            int total1;
-            int total2;
+            // Work out who goes first and who goes second.
+            Player first = player1;
+            Player second = player2;
 
-            int roundScore1;
-            int roundScore2;
+            if (startingPlayer == 1) {
+                first = player2;
+                second = player1;
+            }
 
-            // Player 1 start hand logic
-            if (startingPlayer == 0) {
-                System.out.println(player1.getName() + " goes first.");
+            // Each result holds: {guess, total, round score}
+            System.out.println(first.getName() + " goes first.");
+            int[] firstResult = playTurn(first, deck, simulation, 0, 0, target);
 
-                int guess1 = getGuess(player1, simulation, 0, 0);
+            System.out.println(second.getName() + " goes second.");
+            int[] secondResult = playTurn(second, deck, simulation, 1, firstResult[0], target);
 
-                Card[] hand1 = drawCards(deck, guess1);
+            // Match the results back to player 1 and player 2.
+            int total1 = firstResult[1];
+            int total2 = secondResult[1];
 
-                total1 = getOptimisedTotal(hand1, guess1, target);
+            int roundScore1 = firstResult[2];
+            int roundScore2 = secondResult[2];
 
-                roundScore1 = Scoring.getRoundScore(total1, target);
+            if (startingPlayer == 1) {
+                total1 = secondResult[1];
+                total2 = firstResult[1];
 
-                displayHand(player1, hand1, guess1, total1, roundScore1);
-
-                System.out.println(player2.getName() + " goes second.");
-
-                int guess2 = getGuess(player2, simulation, 1, guess1);
-
-                Card[] hand2 = drawCards(deck, guess2);
-
-                total2 = getOptimisedTotal(hand2, guess2, target);
-
-                roundScore2 = Scoring.getRoundScore(total2, target);
-
-                displayHand(player2, hand2, guess2, total2, roundScore2);
-
-                // Player 2 first logic
-            } else {
-                System.out.println(player2.getName() + " goes first.");
-
-                int guess2 = getGuess(player2, simulation, 0, 0);
-
-                Card[] hand2 = drawCards(deck, guess2);
-
-                total2 = getOptimisedTotal(hand2, guess2, target);
-
-                roundScore2 = Scoring.getRoundScore(total2, target);
-
-                displayHand(player2, hand2, guess2, total2, roundScore2);
-
-                System.out.println(player1.getName() + " goes second.");
-
-                int guess1 = getGuess(player1, simulation, 1, guess2);
-
-                Card[] hand1 = drawCards(deck, guess1);
-
-                total1 = getOptimisedTotal(hand1, guess1, target);
-
-                roundScore1 = Scoring.getRoundScore(total1, target);
-
-                displayHand(player1, hand1, guess1, total1, roundScore1);
+                roundScore1 = secondResult[2];
+                roundScore2 = firstResult[2];
             }
 
             score1 += roundScore1;
@@ -136,6 +108,21 @@ public class Game {
             System.out.println("Both players draw");
         }
         System.out.println("======================");
+    }
+
+    // Plays one player's turn and returns {guess, total, round score}.
+    private int[] playTurn(Player player, Deck deck, boolean simulation, int playerPosition, int firstGuess, int target) {
+        int guess = getGuess(player, simulation, playerPosition, firstGuess);
+
+        Card[] hand = drawCards(deck, guess);
+
+        int total = getOptimisedTotal(hand, guess, target);
+
+        int roundScore = Scoring.getRoundScore(total, target);
+
+        displayHand(player, hand, guess, total, roundScore);
+
+        return new int[] {guess, total, roundScore};
     }
 
     private int getGuess(Player player, boolean simulation, int playerPosition, int firstGuess) {

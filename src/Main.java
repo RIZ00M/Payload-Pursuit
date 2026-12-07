@@ -1,78 +1,181 @@
+import java.util.Scanner;
 public class Main {
-    static void main(String[] args) {
-        System.out.println("\n============ GAME MENU ============");
-        System.out.println("1. Play Match");
-        System.out.println("2. View Leaderboard");
-        System.out.println("3. Run a Simulation");
-        System.out.println("4. Compare Two Players");
-        System.out.println("5. Search Player History");
-        System.out.println("6. List Players with > X Match Wins");
-        System.out.println("7. Exit");
-        System.out.println("==================================");
+    /*
+     * PAYLOAD PURSUIT, Variant A, COM498 Algorithms and Data Structures
+     */
 
-        ///////////////////////////////////////////////////
-        // Temporary Tests
+    public static void main(String[] args) {
 
-        // Test 1 deck and drawing
-        System.out.println("\nDeck test");
-        Deck deck = new Deck();
-        int drawn = 0;
-        while (deck.drawCard() != null) {
-            drawn++;
+        Scanner input = new Scanner(System.in);
+
+        Leaderboard leaderboard = new Leaderboard();
+
+        Game game = new Game(input);
+
+        Simulation simulation = new Simulation(leaderboard, input);
+
+        PlayerHistory history = new PlayerHistory(leaderboard);
+
+        boolean running = true;
+
+        System.out.println("==============================");
+        System.out.println("       PAYLOAD PURSUIT");
+        System.out.println("==============================");
+        System.out.println("Rounds: 5");
+        System.out.println("Initial Target: 38");
+        System.out.println("==============================");
+
+        while (running) {
+
+            System.out.println("\n========== MAIN MENU ==========");
+            System.out.println("1. Play Match");
+            System.out.println("2. View Leaderboard");
+            System.out.println("3. Run a Simulation");
+            System.out.println("4. Compare Two Players");
+            System.out.println("5. Search Player History");
+            System.out.println("6. List Players with > X Match Wins");
+            System.out.println("7. Exit");
+            System.out.println("==============================");
+
+            System.out.print("Enter your choice: ");
+
+            // Simple way to check if input is a number
+            if (!input.hasNextInt()) {
+                System.out.println("Please enter a number.");
+                input.next();
+                continue;
+            }
+
+            int choice = input.nextInt();
+            input.nextLine();
+            switch (choice) {
+
+                case 1:
+                    System.out.print("Enter first player name: ");
+                    String name1 = input.nextLine().trim();
+                    System.out.print("Enter second player name: ");
+
+                    String name2 = input.nextLine().trim();
+
+                    if (name1.isEmpty() || name2.isEmpty() || name1.equalsIgnoreCase(name2)) {
+                        System.out.println("Player names must be different and cannot be empty");
+                        break;
+                    }
+
+                    Player player1 = leaderboard.getOrCreatePlayer(name1);
+
+                    System.out.println("\nOpponent type:");
+                    System.out.println("1. Human player");
+                    System.out.println("2. Bot player");
+
+                    System.out.print("Choose: ");
+
+                    int opponentType;
+
+                    if (input.hasNextInt()) {
+                        opponentType = input.nextInt();
+                        input.nextLine();
+                    } else {
+                        input.nextLine();
+                        System.out.println("Invalid choice.");
+                        break;
+                    }
+
+                    if (opponentType == 2) {
+                        int botNumber = (int) (Math.random() * 10) + 1;
+                        name2 = "BotPlayer" + botNumber;
+                    } else if (opponentType != 1) {
+                        System.out.println("Invalid choice.");
+                        break;
+                    }
+
+                    if (name1.equalsIgnoreCase(name2)) {
+                        System.out.println("You cannot play against a player with the same username.");
+                        break;
+                    }
+
+                    Player player2 = leaderboard.getOrCreatePlayer(name2);
+                    if (player1 != null && player2 != null) {
+                        game.playMatch(player1, player2, true);
+                    }
+
+                    break;
+
+                case 2:
+
+                    leaderboard.displayLeaderboard();
+
+                    break;
+
+                case 3:
+
+                    System.out.print("How many simulation matches? ");
+
+                    if (input.hasNextInt()) {
+
+                        int matches = input.nextInt();
+
+                        input.nextLine();
+
+                        simulation.runSimulation(matches);
+
+                    } else {
+                        System.out.println("Invalid number.");
+                        input.nextLine();
+                    }
+
+                    break;
+
+                case 4:
+
+                    System.out.print("Enter first player name: ");
+                    String firstName = input.nextLine().trim();
+                    System.out.print("Enter second player name: ");
+                    String secondName = input.nextLine().trim();
+
+                    history.comparePlayers(firstName, secondName);
+
+                    break;
+
+                case 5:
+
+                    System.out.print("Enter the player name to search: ");
+                    String searchName = input.nextLine().trim();
+                    history.searchPlayer(searchName);
+                    break;
+
+                case 6:
+
+                    System.out.print("Enter minimum number of wins: ");
+
+                    if (input.hasNextInt()) {
+
+                        int minimumWins = input.nextInt();
+                        input.nextLine();
+                        if (minimumWins >= 0) {
+                            history.playersAboveWins(minimumWins);
+                        } else {
+                            System.out.println("Wins cannot be negative.");
+                        }
+                    } else {
+                        System.out.println("Invalid number.");
+                        input.nextLine();
+                    }
+
+                    break;
+
+                case 7:
+
+                    System.out.println("Exiting the program.");
+                    running = false;
+                    break;
+
+                default:
+
+                    System.out.println("Invalid choice. Please select 1-7.");
+            }
         }
-        System.out.println("Cards drawn until empty (expect 52): " + drawn);
-        deck.shuffle();
-        System.out.println("First card after reshuffle: " + deck.drawCard());
 
-        // Test 2 scoring
-        System.out.println("\nScoring test");
-        Card[] hand = {new Card("A", "S"), new Card("K", "H")}; // 11 + 10 = 21
-        System.out.println("A+K vs target 21 (expect -4): " + Scoring.calculateScore(hand, 2, 21));
-        System.out.println("A+K vs target 30 (expect 9): " + Scoring.calculateScore(hand, 2, 30));
-
-        Card[] bust = {new Card("10", "S"), new Card("K", "H"), new Card("5", "D")}; // 25
-        System.out.println("25 vs target 20 (expect 15): " + Scoring.calculateScore(bust, 3, 20));
-
-        // Test 3 player bag and leaderboard
-        System.out.println("\n--- Leaderboard test ---");
-        Leaderboard board = new Leaderboard();
-        Player alice = board.getOrCreatePlayer("Alice");
-        Player bob = board.getOrCreatePlayer("Bob");
-        board.getOrCreatePlayer("alice"); // should find Alice, not make a new player
-
-        alice.addMatch(12);
-        alice.addWin();
-        bob.addMatch(30);
-
-        System.out.println("Player count (expect 2): " + board.getPlayerCount());
-        board.displayLeaderboard();
-        alice.displayHistory();
-
-        // Test 4: Player History Interface
-        System.out.println("\n--- Player History Test ---");
-
-        // Create PlayerHistory using the interface
-        PlayerHistoryInterface history = new PlayerHistory(board);
-
-        // Test 1: Search for an existing player
-        System.out.println("\nTest 1: Search Player");
-        history.searchPlayer("Alice");
-
-        // Test 2: Compare two existing players
-        System.out.println("\nTest 2: Compare Players");
-        history.comparePlayers("Alice", "Bob");
-
-        // Test 3: Find players with more than 0 wins
-        System.out.println("\nTest 3: Players Above Wins");
-        history.playersAboveWins(0);
-
-        // Test 4: Search for a player who does not exist
-        System.out.println("\nTest 4: Search Missing Player");
-        history.searchPlayer("Charlie");
-
-        // Test 5: Compare players where one does not exist
-        System.out.println("\nTest 5: Compare Missing Player");
-        history.comparePlayers("Alice", "Charlie");
-        ///////////////////////////////////////////////////
+        input.close();
     }
 }

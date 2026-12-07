@@ -29,6 +29,18 @@ public class Leaderboard {
         return newPlayer;
     }
 
+    private boolean isRankedHigher(Player a, Player b) {
+        if (a.getTotalWins() != b.getTotalWins()) {
+            return a.getTotalWins() > b.getTotalWins();
+        }
+
+        if (a.getWinPercentage() != b.getWinPercentage()) {
+            return a.getWinPercentage() > b.getWinPercentage();
+        }
+
+        return a.getName().compareToIgnoreCase(b.getName()) < 0;
+    }
+
     // Display leaderboard sorted by wins
     public void displayLeaderboard() {
         int playerCount = players.size();
@@ -45,16 +57,20 @@ public class Leaderboard {
             sorted[i] = players.get(i);
         }
 
+
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
-        // Using bubble sort for now may change later !!
-        for (int i = 0; i < playerCount - 1; i++) {
-            for (int x = 0; x < playerCount - i - 1; x++) {
-                if (sorted[x].getTotalWins() < sorted[x + 1].getTotalWins()) {
-                    Player temporary = sorted[x];
-                    sorted[x] = sorted[x + 1];
-                    sorted[x + 1] = temporary;
-                }
+        // Insertion sort, changed from merge sort as insertion shorts are faster & more efficient with isRankedHigher()
+
+        for (int i = 1; i < playerCount; i++) {
+            Player current = sorted[i];
+            int x = i - 1;
+
+            while (x >= 0 && isRankedHigher(current, sorted[x])) {
+                sorted[x + 1] = sorted[x];
+                x--;
             }
+
+            sorted[x + 1] = current;
         }
 ///////////////////////////////////////////////////////////////////////////////////////////////////////////
         System.out.println("\n======== LEADERBOARD ========");

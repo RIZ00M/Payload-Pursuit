@@ -46,14 +46,12 @@ public class PlayerHistory implements PlayerHistoryInterface {
 
     // Display players with more than a specified
     // number of match wins.
-
     public void playersAboveWins(int minimumWins) {
         boolean found = false;
 
         System.out.println("\nPlayers with more than " + minimumWins + " wins:");
 
-        for (int i = 0;
-             i < leaderboard.getPlayerCount(); i++) {
+        for (int i = 0; i < leaderboard.getPlayerCount(); i++) {
             Player player = leaderboard.getPlayer(i);
             if (player.getTotalWins() > minimumWins) {
                 System.out.println(player.getName() + " - " + player.getTotalWins() + " wins");

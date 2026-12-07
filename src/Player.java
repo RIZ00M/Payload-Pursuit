@@ -29,7 +29,7 @@ public class Player {
 
     public int getTotalScore() {
         return totalScore;
-    }
+    } // unused
 
     public double getWinPercentage() {
 

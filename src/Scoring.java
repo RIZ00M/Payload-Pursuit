@@ -1,14 +1,23 @@
 public class Scoring {
-    public static int calculateScore(Card[] hand, int numberOfCards, int target) {
 
-        int normalTotal = 0;
-        int aceCount = 0;
+    // Adds up the hand with every Ace counted as 11.
+    public static int getRawTotal(Card[] hand, int numberOfCards) {
+        int total = 0;
 
-        // Loop through the player's cards and get the total value (Which assumes ace as 11)
         for (int i = 0; i < numberOfCards; i++) {
-            normalTotal += hand[i].getValue();
+            total += hand[i].getValue();
+        }
 
-            // Counts how many Aces are in the hand.
+        return total;
+    }
+
+    // Works out the best total for the hand by deciding how many Aces to drop from 11 to 1.
+    // Every Ace is worth the same so I only need to try 0 Aces reduced, 1 Ace reduced, 2 and so on.
+    public static int getOptimisedTotal(Card[] hand, int numberOfCards, int target) {
+        int normalTotal = getRawTotal(hand, numberOfCards);
+
+        int aceCount = 0;
+        for (int i = 0; i < numberOfCards; i++) {
             if (hand[i].isAce()) {
                 aceCount++;
             }
@@ -17,38 +26,49 @@ public class Scoring {
         int bestScore = Integer.MAX_VALUE; // Stores the lowest score found.
         int bestTotal = normalTotal; // Stores the card total that created that score.
 
-        // Optimisises the score based off aces, deciding how many aces to reduce incrementally
         for (int reducedAces = 0; reducedAces <= aceCount; reducedAces++) {
-            int adjustedTotal = normalTotal; // Temporary score
-
-            // Reduce the required number of Aces from 11 to 1.
-            for (int i = 0; i < reducedAces; i++) {
-                adjustedTotal -= 10; // Takes
-            }
-
-            // Calculate the score
+            // Each reduced Ace takes 10 off the total (11 -> 1)
+            int adjustedTotal = normalTotal - (reducedAces * 10);
             int score = getRoundScore(adjustedTotal, target);
 
-            // If it is a better score, then adjust the score
+            // Only a strictly better score replaces it, so on a tie the Ace stays at 11.
             if (score < bestScore) {
                 bestScore = score;
                 bestTotal = adjustedTotal;
             }
         }
-        System.out.println("Optimised total: " + bestTotal);
-        // Finally return the optimised score based off the aces.
-        return bestScore;
+
+        return bestTotal;
+    }
+
+    // Returns the best (lowest) score for a hand once the Aces are optimised.
+    public static int calculateScore(Card[] hand, int numberOfCards, int target) {
+        int bestTotal = getOptimisedTotal(hand, numberOfCards, target);
+        return getRoundScore(bestTotal, target);
     }
 
     public static int getRoundScore(int total, int target) {
         if (total < target) {
-            return target - total; // return score
+            return target - total;
         }
 
         if (total > target) {
-            return (total - target) * RuleConfig.OVERSHOOT_MULTIPLIER; // return score * 3
+            return (total - target) * RuleConfig.OVERSHOOT_MULTIPLIER;
         }
 
-        return RuleConfig.PERFECT_HIT_BONUS; // return -4
+        return RuleConfig.PERFECT_HIT_BONUS;
+    }
+
+    // Works out the target for the next round.
+    public static int getNextTarget(int total1, int total2, int target) {
+        if (total1 < target && total2 < target) {
+            return target + RuleConfig.UNDERSHOOT_SHIFT;
+        }
+
+        if (total1 > target && total2 > target) {
+            return target - RuleConfig.OVERSHOOT_SHIFT;
+        }
+
+        return target;
     }
 }
