@@ -1,11 +1,11 @@
-public class PlayerHistory implements PlayerHistoryInterface {
+public class PlayerHistory {
     private Leaderboard leaderboard;
 
     public PlayerHistory(Leaderboard leaderboard) {
         this.leaderboard = leaderboard;
     }
 
-    // Search for an individual player.
+    // [Level 4] Search Player History
     public void searchPlayer(String name) {
         Player player = leaderboard.findPlayer(name);
         if (player == null) {
@@ -15,12 +15,17 @@ public class PlayerHistory implements PlayerHistoryInterface {
         }
     }
 
-    // Compare two players.
+    // [Level 5] Head-to-head stats: matches, wins, win percentage
     public void comparePlayers(String name1, String name2) {
         Player player1 = leaderboard.findPlayer(name1);
         Player player2 = leaderboard.findPlayer(name2);
         if (player1 == null || player2 == null) {
             System.out.println("One or both players were not found.");
+            return;
+        }
+
+        if (player1 == player2) {
+            System.out.println("Please enter two different players.");
             return;
         }
 
@@ -44,6 +49,7 @@ public class PlayerHistory implements PlayerHistoryInterface {
         }
     }
 
+    // [Level 5] Filter players with more than X wins
     // Display players with more than a specified
     // number of match wins.
     public void playersAboveWins(int minimumWins) {
@@ -51,8 +57,11 @@ public class PlayerHistory implements PlayerHistoryInterface {
 
         System.out.println("\nPlayers with more than " + minimumWins + " wins:");
 
-        for (int i = 0; i < leaderboard.getPlayerCount(); i++) {
-            Player player = leaderboard.getPlayer(i);
+        // Sorted so the players with the most wins are listed first.
+        Player[] sorted = leaderboard.getSortedPlayers();
+
+        for (int i = 0; i < sorted.length; i++) {
+            Player player = sorted[i];
             if (player.getTotalWins() > minimumWins) {
                 System.out.println(player.getName() + " - " + player.getTotalWins() + " wins");
                 found = true;

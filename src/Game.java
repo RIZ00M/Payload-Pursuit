@@ -10,13 +10,15 @@ public class Game {
         random = new Random();
     }
 
-    public void playMatch(Player player1, Player player2, boolean simulation) {
+    // [Level 2] Two-player turn-based match, [Level 3] full match over all rounds
+    public void playMatch(Player player1, Player player2) {
 
         int target = RuleConfig.INITIAL_TARGET;
 
         int score1 = 0;
         int score2 = 0;
 
+        // [Level 2] Randomised first player selection
         int firstPlayer = random.nextInt(2);
 
         System.out.println("\n======================");
@@ -25,10 +27,12 @@ public class Game {
 
         System.out.println(player1.getName() + " vs " + player2.getName());
 
+        // [Level 3] Round count taken from the variant config
         for (int round = 1; round <= RuleConfig.ROUNDS; round++) {
             System.out.println("\nROUND " + round);
             System.out.println("Current target: " + target);
 
+            // [Level 3] Turn order alternates each round
             // Alternate starting player.
             int startingPlayer = (firstPlayer + round - 1) % 2;
 
@@ -45,10 +49,11 @@ public class Game {
 
             // Each result holds: {guess, total, round score}
             System.out.println(first.getName() + " goes first.");
-            int[] firstResult = playTurn(first, deck, simulation, 0, 0, target);
+            // [Level 2] Both players guess and draw in turn
+            int[] firstResult = playTurn(first, deck, 0, 0, target);
 
             System.out.println(second.getName() + " goes second.");
-            int[] secondResult = playTurn(second, deck, simulation, 1, firstResult[0], target);
+            int[] secondResult = playTurn(second, deck, 1, firstResult[0], target);
 
             // Match the results back to player 1 and player 2.
             int total1 = firstResult[1];
@@ -65,6 +70,7 @@ public class Game {
                 roundScore2 = firstResult[2];
             }
 
+            // [Level 3] Cumulative scores across rounds
             score1 += roundScore1;
             score2 += roundScore2;
 
@@ -74,16 +80,32 @@ public class Game {
 
             System.out.println(player2.getName() + ": " + roundScore2);
 
+            // [Level 2] Compare scores and determine the round winner
+            // The lowest round score wins the round.
+            if (roundScore1 < roundScore2) {
+                System.out.println("Round winner: " + player1.getName());
+            } else if (roundScore2 < roundScore1) {
+                System.out.println("Round winner: " + player2.getName());
+            } else {
+                System.out.println("Round draw");
+            }
+
+            System.out.println("Running totals - " + player1.getName() + ": " + score1
+                    + ", " + player2.getName() + ": " + score2);
+
+            // [Level 3] Dynamic target adjustment
             // Update target for next round.
-            if (total1 < target && total2 < target) {
-                target += RuleConfig.UNDERSHOOT_SHIFT;
+            int newTarget = Scoring.getNextTarget(total1, total2, target);
+
+            if (newTarget > target) {
                 System.out.println("Both players have undershot. Target has been increased.");
-            } else if (total1 > target && total2 > target) {
-                target -= RuleConfig.OVERSHOOT_SHIFT;
+            } else if (newTarget < target) {
                 System.out.println("Both players have overshot. Target has been decreased.");
             } else {
                 System.out.println("Target remains unchanged.");
             }
+
+            target = newTarget;
         }
 
         System.out.println("\n======================");
@@ -94,9 +116,11 @@ public class Game {
 
         System.out.println(player2.getName() + " total score: " + score2);
 
-        player1.addMatch(score1);
-        player2.addMatch(score2);
+        // [Level 4] Record match history and win tally
+        player1.addMatch(player2.getName(), score1, score2);
+        player2.addMatch(player1.getName(), score2, score1);
 
+        // [Level 3] Match winner is the lowest cumulative score
         if (score1 < score2) {
             System.out.println(player1.getName() + " Wins");
             player1.addWin();
@@ -111,12 +135,12 @@ public class Game {
     }
 
     // Plays one player's turn and returns {guess, total, round score}.
-    private int[] playTurn(Player player, Deck deck, boolean simulation, int playerPosition, int firstGuess, int target) {
-        int guess = getGuess(player, simulation, playerPosition, firstGuess);
+    private int[] playTurn(Player player, Deck deck, int playerPosition, int firstGuess, int target) {
+        int guess = getGuess(player, deck, playerPosition, firstGuess);
 
         Card[] hand = drawCards(deck, guess);
 
-        int total = getOptimisedTotal(hand, guess, target);
+        int total = Scoring.getOptimisedTotal(hand, guess, target);
 
         int roundScore = Scoring.getRoundScore(total, target);
 
@@ -125,21 +149,24 @@ public class Game {
         return new int[] {guess, total, roundScore};
     }
 
-    private int getGuess(Player player, boolean simulation, int playerPosition, int firstGuess) {
+    // [Level 1] Player guesses how many cards to draw
+    private int getGuess(Player player, Deck deck, int playerPosition, int firstGuess) {
         int guess;
 
-        // Bot guesses during simulations.
-        if (simulation) {
+        // Check to make sure players cant get more than whats in the deck
+        int maxGuess = deck.getCardsLeft();
+
+        // [Level 6] Bot guessing: random range if first, variant offset if second
+        // Bots guess automatically but actual players are asked.
+        if (player.isBot()) {
             if (playerPosition == 0) {
                 guess = random.nextInt(RuleConfig.BOT_MAX_GUESS - RuleConfig.BOT_MIN_GUESS + 1) + RuleConfig.BOT_MIN_GUESS;
             } else {
                 guess = firstGuess + RuleConfig.BOT_SECOND_OFFSET;
             }
 
-            // A player cannot draw more than 13 cards
-            // because each rank has only four suits.
-            if (guess > 13) {
-                guess = 13;
+            if (guess > maxGuess) {
+                guess = maxGuess;
             }
 
             System.out.println(player.getName() + " guesses " + guess);
@@ -147,13 +174,13 @@ public class Game {
             return guess;
         }
 
-        System.out.println(player.getName() + ", enter your card guess (1-13):");
+        System.out.println(player.getName() + ", enter your card guess (1-" + maxGuess + "):");
 
         while (true) {
             if (input.hasNextInt()) {
                 guess = input.nextInt();
 
-                if (guess >= 1 && guess <= 13) {
+                if (guess >= 1 && guess <= maxGuess) {
                     return guess;
                 }
             } else {
@@ -161,11 +188,12 @@ public class Game {
             }
 
             System.out.println(
-                    "Invalid guess. Enter a number between 1 and 13:"
+                    "Invalid guess. Enter a number between 1 and " + maxGuess + ":"
             );
         }
     }
 
+    // [Level 1] Deal the guessed number of cards
     private Card[] drawCards(Deck deck, int guess) {
         Card[] hand = new Card[guess];
 
@@ -176,41 +204,7 @@ public class Game {
         return hand;
     }
 
-    private int getOptimisedTotal(Card[] hand, int count, int target) {
-
-        int bestScore = Integer.MAX_VALUE;
-        int bestTotal = 0;
-
-        int aceCount = 0;
-        int normalTotal = 0;
-
-        for (int i = 0; i < count; i++) {
-            normalTotal += hand[i].getValue();
-
-            if (hand[i].isAce()) {
-                aceCount++;
-            }
-        }
-
-        int combinations = 1 << aceCount;
-        for (int mask = 0; mask < combinations; mask++) {
-            int total = normalTotal;
-            for (int bit = 0; bit < aceCount; bit++) {
-                if ((mask & (1 << bit)) != 0) {
-                    total -= 10;
-                }
-            }
-
-            int score = Scoring.getRoundScore(total, target);
-            if (score < bestScore) {
-                bestScore = score;
-                bestTotal = total;
-            }
-        }
-
-        return bestTotal;
-    }
-
+    // [Level 1] Display the hand and score
     private void displayHand(Player player, Card[] hand, int count, int total, int score) {
         System.out.print(player.getName() + " cards: ");
 
@@ -219,6 +213,15 @@ public class Game {
         }
 
         System.out.println();
+
+        // Shows the total before and after the Aces are optimised.
+        int rawTotal = Scoring.getRawTotal(hand, count);
+        System.out.println("Total (Aces as 11): " + rawTotal);
+
+        if (rawTotal != total) {
+            System.out.println("Ace optimisation: " + rawTotal + " -> " + total);
+        }
+
         System.out.println("Optimised total: " + total);
         System.out.println("Round score: " + score);
     }

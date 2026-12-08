@@ -1,22 +1,34 @@
 public class Player {
     private String name;
+    private boolean bot;
 
     private int totalWins;
     private int totalMatches;
     private int totalScore;
 
-    // For each new player store name and set stats to zero.
-    public Player(String name) {
+    // [Level 4] Per-player match history
+    // Linked list of finished matches, oldest first.
+    private MatchResult firstMatch;
+    private MatchResult lastMatch;
+
+    public Player(String name, boolean bot) {
         this.name = name;
+        this.bot = bot;
 
         totalWins = 0;
         totalMatches = 0;
         totalScore = 0;
+
+        firstMatch = null;
+        lastMatch = null;
     }
 
-    // Getters
     public String getName() {
         return name;
+    }
+
+    public boolean isBot() {
+        return bot;
     }
 
     public int getTotalWins() {
@@ -27,10 +39,9 @@ public class Player {
         return totalMatches;
     }
 
-    public int getTotalScore() {
-        return totalScore;
-    } // unused
+    public int getTotalScore() {return totalScore;} // unused
 
+    // [Level 5] Win percentage
     public double getWinPercentage() {
 
         if (totalMatches == 0) {
@@ -40,21 +51,56 @@ public class Player {
         return (double) totalWins / totalMatches * 100;
     }
 
+    // [Level 4] Display player history
     public void displayHistory() {
         System.out.println("\nPlayer: " + name);
         System.out.println("Matches played: " + totalMatches);
         System.out.println("Total wins: " + totalWins);
         System.out.println("Total score: " + totalScore);
-        System.out.printf("Win percentage: %.2f%%\n", getWinPercentage()); // Display as .2dp
+        System.out.printf("Win percentage: %.2f%%\n", getWinPercentage());
+
+        if (totalMatches == 0) {
+            return;
+        }
+
+        // Only show the most recent matches, bots can play a lot of them.
+        int skip = totalMatches - RuleConfig.HISTORY_MATCHES_SHOWN;
+        if (skip < 0) {
+            skip = 0;
+        }
+
+        System.out.println("Recent matches (oldest first):");
+
+        MatchResult current = firstMatch;
+        int position = 0;
+
+        while (current != null) {
+            if (position >= skip) {
+                System.out.println("  vs " + current.getOpponentName() + ": " + current.getScore()
+                        + " - " + current.getOpponentScore() + " (" + current.getResult() + ")");
+            }
+            current = current.getNext();
+            position++;
+        }
     }
 
-    // Setters
     public void addWin() {
         totalWins++;
     }
 
-    public void addMatch(int score) {
+    // [Level 4] Store each finished match
+    public void addMatch(String opponentName, int score, int opponentScore) {
         totalMatches++;
         totalScore += score;
+
+        MatchResult record = new MatchResult(opponentName, score, opponentScore);
+
+        // Add to the end so the history stays in the order the matches were played.
+        if (firstMatch == null) {
+            firstMatch = record;
+        } else {
+            lastMatch.setNext(record);
+        }
+        lastMatch = record;
     }
 }

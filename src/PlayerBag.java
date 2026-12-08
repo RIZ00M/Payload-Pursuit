@@ -1,15 +1,14 @@
-public class PlayerBag implements PlayerBagInterface {
+// [Level 4] Custom linked list holding all players (no Java Collections)
+public class PlayerBag {
 
     private PlayerNode firstNode;
     private int count;
 
-    // Constructor
     public PlayerBag() {
         firstNode = null;
         count = 0;
     }
 
-    // Add a player to the bag
     public void add(Player player) {
         PlayerNode newNode = new PlayerNode(player);
         newNode.setNext(firstNode);
@@ -17,12 +16,10 @@ public class PlayerBag implements PlayerBagInterface {
         count++;
     }
 
-    // Return number of players
     public int size() {
         return count;
     }
 
-    // Retrieve a player at a particular index
     public Player get(int index) {
         if (index < 0 || index >= count) {
             return null;

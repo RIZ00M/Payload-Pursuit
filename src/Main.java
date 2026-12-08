@@ -21,10 +21,11 @@ public class Main {
         System.out.println("==============================");
         System.out.println("       PAYLOAD PURSUIT");
         System.out.println("==============================");
-        System.out.println("Rounds: 5");
-        System.out.println("Initial Target: 38");
+        System.out.println("Rounds: " + RuleConfig.ROUNDS);
+        System.out.println("Initial Target: " + RuleConfig.INITIAL_TARGET);
         System.out.println("==============================");
 
+        // [Level 4] Game menu ([Level 5] adds options 4 and 6, [Level 6] adds option 3)
         while (running) {
 
             System.out.println("\n========== MAIN MENU ==========");
@@ -39,7 +40,6 @@ public class Main {
 
             System.out.print("Enter your choice: ");
 
-            // Simple way to check if input is a number
             if (!input.hasNextInt()) {
                 System.out.println("Please enter a number.");
                 input.next();
@@ -50,19 +50,15 @@ public class Main {
             input.nextLine();
             switch (choice) {
 
+                // [Level 4] Play Match
                 case 1:
                     System.out.print("Enter first player name: ");
                     String name1 = input.nextLine().trim();
-                    System.out.print("Enter second player name: ");
 
-                    String name2 = input.nextLine().trim();
-
-                    if (name1.isEmpty() || name2.isEmpty() || name1.equalsIgnoreCase(name2)) {
-                        System.out.println("Player names must be different and cannot be empty");
+                    if (name1.isEmpty() || isBotName(name1)) {
+                        System.out.println("Player names cannot be empty or start with " + RuleConfig.BOT_NAME_PREFIX);
                         break;
                     }
-
-                    Player player1 = leaderboard.getOrCreatePlayer(name1);
 
                     System.out.println("\nOpponent type:");
                     System.out.println("1. Human player");
@@ -81,32 +77,49 @@ public class Main {
                         break;
                     }
 
+                    String name2;
+                    boolean opponentIsBot = false;
+
+                    // [Level 6] Real player vs simulated player
                     if (opponentType == 2) {
-                        int botNumber = (int) (Math.random() * 10) + 1;
-                        name2 = "BotPlayer" + botNumber;
-                    } else if (opponentType != 1) {
+                        int botNumber = (int) (Math.random() * RuleConfig.BOT_NAME_COUNT) + 1;
+                        name2 = RuleConfig.BOT_NAME_PREFIX + botNumber;
+                        opponentIsBot = true;
+                    } else if (opponentType == 1) {
+                        System.out.print("Enter second player name: ");
+                        name2 = input.nextLine().trim();
+
+                        if (name2.isEmpty() || isBotName(name2)) {
+                            System.out.println("Player names cannot be empty or start with " + RuleConfig.BOT_NAME_PREFIX);
+                            break;
+                        }
+
+                        if (name1.equalsIgnoreCase(name2)) {
+                            System.out.println("Player names must be different");
+                            break;
+                        }
+                    } else {
                         System.out.println("Invalid choice.");
                         break;
                     }
 
-                    if (name1.equalsIgnoreCase(name2)) {
-                        System.out.println("You cannot play against a player with the same username.");
-                        break;
-                    }
+                    // [Level 4] Existing names carry their history and wins forward
+                    // Players are only created once everything has been checked.
+                    Player player1 = leaderboard.getOrCreatePlayer(name1, false);
+                    Player player2 = leaderboard.getOrCreatePlayer(name2, opponentIsBot);
 
-                    Player player2 = leaderboard.getOrCreatePlayer(name2);
-                    if (player1 != null && player2 != null) {
-                        game.playMatch(player1, player2, true);
-                    }
+                    game.playMatch(player1, player2);
 
                     break;
 
+                // [Level 4] View Leaderboard
                 case 2:
 
                     leaderboard.displayLeaderboard();
 
                     break;
 
+                // [Level 6] Run a Simulation
                 case 3:
 
                     System.out.print("How many simulation matches? ");
@@ -126,6 +139,7 @@ public class Main {
 
                     break;
 
+                // [Level 5] Compare Two Players
                 case 4:
 
                     System.out.print("Enter first player name: ");
@@ -137,6 +151,7 @@ public class Main {
 
                     break;
 
+                // [Level 4] Search Player History
                 case 5:
 
                     System.out.print("Enter the player name to search: ");
@@ -144,6 +159,7 @@ public class Main {
                     history.searchPlayer(searchName);
                     break;
 
+                // [Level 5] List Players with > X Match Wins
                 case 6:
 
                     System.out.print("Enter minimum number of wins: ");
@@ -177,5 +193,10 @@ public class Main {
         }
 
         input.close();
+    }
+
+    // Names starting with BotPlayer are reserved for bots.
+    private static boolean isBotName(String name) {
+        return name.toLowerCase().startsWith(RuleConfig.BOT_NAME_PREFIX.toLowerCase());
     }
 }

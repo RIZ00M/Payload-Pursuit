@@ -1,5 +1,6 @@
 public class Scoring {
 
+    // [Level 1] Hand total
     // Adds up the hand with every Ace counted as 11.
     public static int getRawTotal(Card[] hand, int numberOfCards) {
         int total = 0;
@@ -7,10 +8,10 @@ public class Scoring {
         for (int i = 0; i < numberOfCards; i++) {
             total += hand[i].getValue();
         }
-
         return total;
     }
 
+    // [Level 3] Ace optimisation
     // Works out the best total for the hand by deciding how many Aces to drop from 11 to 1.
     // Every Ace is worth the same so I only need to try 0 Aces reduced, 1 Ace reduced, 2 and so on.
     public static int getOptimisedTotal(Card[] hand, int numberOfCards, int target) {
@@ -41,12 +42,7 @@ public class Scoring {
         return bestTotal;
     }
 
-    // Returns the best (lowest) score for a hand once the Aces are optimised.
-    public static int calculateScore(Card[] hand, int numberOfCards, int target) {
-        int bestTotal = getOptimisedTotal(hand, numberOfCards, target);
-        return getRoundScore(bestTotal, target);
-    }
-
+    // [Level 1] Score against the target (undershoot, overshoot penalty, perfect hit)
     public static int getRoundScore(int total, int target) {
         if (total < target) {
             return target - total;
@@ -59,14 +55,16 @@ public class Scoring {
         return RuleConfig.PERFECT_HIT_BONUS;
     }
 
+    // [Level 3] Target adjustment rules
     // Works out the target for the next round.
     public static int getNextTarget(int total1, int total2, int target) {
-        if (total1 < target && total2 < target) {
-            return target + RuleConfig.UNDERSHOOT_SHIFT;
-        }
+        // Efficient way to change target, 1 = undershot, -1 = overshot, 0 = perfect hit.
+        int direction1 = Integer.compare(target, total1);
+        int direction2 = Integer.compare(target, total2);
 
-        if (total1 > target && total2 > target) {
-            return target - RuleConfig.OVERSHOOT_SHIFT;
+        // Both on the same side moves the target in that direction, otherwise it stays.
+        if (direction1 == direction2) {
+            return target + (direction1 * RuleConfig.TARGET_SHIFT);
         }
 
         return target;
