@@ -86,17 +86,20 @@ public class Main {
                         name2 = RuleConfig.BOT_NAME_PREFIX + botNumber;
                         opponentIsBot = true;
                     } else if (opponentType == 1) {
-                        System.out.print("Enter second player name: ");
-                        name2 = input.nextLine().trim();
+                        name2 = "";
+                        boolean validName = false;
 
-                        if (name2.isEmpty() || isBotName(name2)) {
-                            System.out.println("Player names cannot be empty or start with " + RuleConfig.BOT_NAME_PREFIX);
-                            break;
-                        }
+                        while (!validName) {
+                            System.out.print("Enter second player name: ");
+                            name2 = input.nextLine().trim();
 
-                        if (name1.equalsIgnoreCase(name2)) {
-                            System.out.println("Player names must be different");
-                            break;
+                            if (name2.isEmpty() || isBotName(name2)) {
+                                System.out.println("Player names cannot be empty or start with " + RuleConfig.BOT_NAME_PREFIX);
+                            } else if (name1.equalsIgnoreCase(name2)) {
+                                System.out.println("Player names must be different");
+                            } else {
+                                validName = true;
+                            }
                         }
                     } else {
                         System.out.println("Invalid choice.");

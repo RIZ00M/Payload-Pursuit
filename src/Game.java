@@ -153,8 +153,8 @@ public class Game {
     private int getGuess(Player player, Deck deck, int playerPosition, int firstGuess) {
         int guess;
 
-        // Check to make sure players cant get more than whats in the deck
-        int maxGuess = deck.getCardsLeft();
+        // Cap each guess at half the deck (26) so both players always have enough cards
+        int maxGuess = RuleConfig.DECK_SIZE / 2;
 
         // [Level 6] Bot guessing: random range if first, variant offset if second
         // Bots guess automatically but actual players are asked.

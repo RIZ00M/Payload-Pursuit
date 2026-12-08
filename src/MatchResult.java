@@ -1,4 +1,4 @@
-// [Level 4] One finished match, stored as a linked list node
+// [Level 4] One finished round, stored as a linked list node
 public class MatchResult {
     private String opponentName;
     private int score;

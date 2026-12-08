@@ -69,18 +69,26 @@ public class Player {
             skip = 0;
         }
 
-        System.out.println("Recent matches (oldest first):");
+        System.out.println("Recent matches (newest first):");
+
+        // The list only links forwards, so copy the recent matches into an array first.
+        MatchResult[] recent = new MatchResult[totalMatches - skip];
 
         MatchResult current = firstMatch;
         int position = 0;
 
         while (current != null) {
             if (position >= skip) {
-                System.out.println("  vs " + current.getOpponentName() + ": " + current.getScore()
-                        + " - " + current.getOpponentScore() + " (" + current.getResult() + ")");
+                recent[position - skip] = current;
             }
             current = current.getNext();
             position++;
+        }
+
+        // Print the array backwards so the latest match comes first.
+        for (int i = recent.length - 1; i >= 0; i--) {
+            System.out.println("  vs " + recent[i].getOpponentName() + ": " + recent[i].getScore()
+                    + " - " + recent[i].getOpponentScore() + " (" + recent[i].getResult() + ")");
         }
     }
 

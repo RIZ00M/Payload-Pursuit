@@ -49,21 +49,22 @@ public class PlayerHistory {
         }
     }
 
-    // [Level 5] Filter players with more than X wins
-    // Display players with more than a specified
+    // [Level 5] Filter players with X or more wins
+    // Display players with at least a specified
     // number of match wins.
     public void playersAboveWins(int minimumWins) {
         boolean found = false;
 
-        System.out.println("\nPlayers with more than " + minimumWins + " wins:");
+        System.out.println("\nPlayers with at least " + minimumWins + (minimumWins == 1 ? " win:" : " wins:"));
 
         // Sorted so the players with the most wins are listed first.
         Player[] sorted = leaderboard.getSortedPlayers();
 
         for (int i = 0; i < sorted.length; i++) {
             Player player = sorted[i];
-            if (player.getTotalWins() > minimumWins) {
-                System.out.println(player.getName() + " - " + player.getTotalWins() + " wins");
+            if (player.getTotalWins() >= minimumWins) {
+                System.out.println(player.getName() + " - " + player.getTotalWins()
+                        + (player.getTotalWins() == 1 ? " win" : " wins"));
                 found = true;
             }
         }
