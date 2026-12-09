@@ -1,7 +1,6 @@
 public class RuleConfig {
     // Variant A
 
-    // [Level 1] / [Level 3] Variant values for target, scoring, rounds and target shift
     public static final int ROUNDS = 5;
     public static final int INITIAL_TARGET = 38;
 
@@ -13,7 +12,6 @@ public class RuleConfig {
 
     public static final int DECK_SIZE = 52;
 
-    // [Level 6] Simulation naming, guess range and second-player offset
     public static final String BOT_NAME_PREFIX = "BotPlayer"; // Used for bot usernames and to stop players from using this name
     public static final int BOT_NAME_COUNT = 10; // Bots are named BotPlayer1 - BotPlayer10
     public static final int BOT_MIN_GUESS = 2;

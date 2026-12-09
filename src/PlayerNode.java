@@ -1,4 +1,3 @@
-// [Level 4] Node used by PlayerBag
 public class PlayerNode {
     private Player player;
     private PlayerNode next;

@@ -1,4 +1,3 @@
-// [Level 4] Custom linked list holding all players (no Java Collections)
 public class PlayerBag {
 
     private PlayerNode firstNode;
@@ -21,16 +20,18 @@ public class PlayerBag {
     }
 
     public Player get(int index) {
+        // Return null if the position does not exist
         if (index < 0 || index >= count) {
             return null;
         }
 
-        PlayerNode current = firstNode;
+        PlayerNode current = firstNode;  // Start at the front
 
+        // Step forward one node at a time until reaching the index
         for (int i = 0; i < index; i++) {
             current = current.getNext();
         }
 
-        return current.getPlayer();
+        return current.getPlayer(); // Return the player stored in that node
     }
 }

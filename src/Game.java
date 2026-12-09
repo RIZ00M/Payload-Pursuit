@@ -10,7 +10,6 @@ public class Game {
         random = new Random();
     }
 
-    // [Level 2] Two player turnbased match [Level 3] full match using assigned 5 round count
     public void playMatch(Player player1, Player player2) {
 
         int target = RuleConfig.INITIAL_TARGET;
@@ -18,7 +17,6 @@ public class Game {
         int score1 = 0;
         int score2 = 0;
 
-        // [Level 2] Randomised first player selection, returns 0 or 1
         int firstPlayer = random.nextInt(2);
 
         System.out.println("\n========================");
@@ -27,12 +25,10 @@ public class Game {
 
         System.out.println(player1.getName() + " agaisnt " + player2.getName());
 
-        // [Level 3] Uses ROUNDS value in the ruleConfig
         for (int round = 1; round <= RuleConfig.ROUNDS; round++) {
             System.out.println("\nROUND " + round);
             System.out.println("Current target: " + target);
 
-            // [Level 3] Turn order alternates each round
             // Alternate starting player as it offsets firstPlayer by the round number and wraps to 0 or 1 with modulo
             int startingPlayer = (firstPlayer + round - 1) % 2;
 
@@ -74,17 +70,14 @@ public class Game {
                 roundScore2 = firstResult[2];
             }
 
-            // [Level 3] Cumulative scores across rounds
             score1 += roundScore1;
             score2 += roundScore2;
 
             System.out.println("\nROUND RESULTS");
 
             System.out.println(player1.getName() + ": " + roundScore1);
-
             System.out.println(player2.getName() + ": " + roundScore2);
 
-            // [Level 2] Compare scores and determine the round winner
             // The lowest round score wins the round.
             if (roundScore1 < roundScore2) {
                 System.out.println("Round winner: " + player1.getName());
@@ -97,10 +90,10 @@ public class Game {
             System.out.println("Running totals: " + player1.getName() + ": " + score1 +
                     ", " + player2.getName() + ": " + score2);
 
-            // [Level 3] Dynamic target adjustment
             // Update target for next round.
             int newTarget = Scoring.getNextTarget(total1, total2, target);
 
+            // Added
             if (newTarget > target) {
                 System.out.println("Both players have undershot. Target has been increased.");
             } else if (newTarget < target) {
@@ -112,19 +105,19 @@ public class Game {
             target = newTarget;
         }
 
+        ///////////////////////////////////////////////////////////////////////////////////////////////
+
         System.out.println("\n======================");
         System.out.println("FINAL MATCH RESULTS");
         System.out.println("=======================");
 
         System.out.println(player1.getName() + " total score: " + score1);
-
         System.out.println(player2.getName() + " total score: " + score2);
 
-        // [Level 4] Record match history and win tally
+        // Uses a linkedlist to store the current results of each player into a node
         player1.addMatch(player2.getName(), score1, score2);
         player2.addMatch(player1.getName(), score2, score1);
 
-        // [Level 3] Match winner is the lowest cumulative score
         if (score1 < score2) {
             System.out.println(player1.getName() + " Wins");
             player1.addWin();
@@ -153,14 +146,12 @@ public class Game {
         return new int[] {guess, total, roundScore};
     }
 
-    // [Level 1] Player guesses how many cards to draw
     private int getGuess(Player player, Deck deck, int playerPosition, int firstGuess) {
         int guess;
 
         // Cap each guess at half the deck (26) so both players always have enough cards
         int maxGuess = RuleConfig.DECK_SIZE / 2;
 
-        // [Level 6] Bot guessing: random range if first, variant offset if second
         // Bots guess automatically but actual players are asked.
         if (player.isBot()) {
             if (playerPosition == 0) {
@@ -197,7 +188,6 @@ public class Game {
         }
     }
 
-    // [Level 1] Deal the guessed number of cards
     private Card[] drawCards(Deck deck, int guess) {
         Card[] hand = new Card[guess];
 
@@ -208,7 +198,6 @@ public class Game {
         return hand;
     }
 
-    // [Level 1] Display the hand and score
     private void displayHand(Player player, Card[] hand, int count, int total, int score) {
         System.out.print(player.getName() + " cards: ");
 

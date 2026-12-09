@@ -6,7 +6,6 @@ public class Player {
     private int totalMatches;
     private int totalScore;
 
-    // [Level 4] Per-player match history
     // Linked list of finished matches, oldest first.
     private MatchResult firstMatch;
     private MatchResult lastMatch;
@@ -41,7 +40,6 @@ public class Player {
 
     public int getTotalScore() {return totalScore;} // unused
 
-    // [Level 5] Win percentage
     public double getWinPercentage() {
 
         if (totalMatches == 0) {
@@ -51,7 +49,6 @@ public class Player {
         return (double) totalWins / totalMatches * 100;
     }
 
-    // [Level 4] Display player history
     public void displayHistory() {
         System.out.println("\nPlayer: " + name);
         System.out.println("Matches played: " + totalMatches);
@@ -96,7 +93,6 @@ public class Player {
         totalWins++;
     }
 
-    // [Level 4] Store each finished match
     public void addMatch(String opponentName, int score, int opponentScore) {
         totalMatches++;
         totalScore += score;

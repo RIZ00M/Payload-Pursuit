@@ -5,9 +5,9 @@ public class PlayerHistory {
         this.leaderboard = leaderboard;
     }
 
-    // [Level 4] Search Player History
     public void searchPlayer(String name) {
         Player player = leaderboard.findPlayer(name);
+
         if (player == null) {
             System.out.println("Player not found.");
         } else {
@@ -15,7 +15,6 @@ public class PlayerHistory {
         }
     }
 
-    // [Level 5] Head-to-head stats: matches, wins, win percentage
     public void comparePlayers(String name1, String name2) {
         Player player1 = leaderboard.findPlayer(name1);
         Player player2 = leaderboard.findPlayer(name2);
@@ -49,7 +48,6 @@ public class PlayerHistory {
         }
     }
 
-    // [Level 5] Filter players with X or more wins
     // Display players with at least a specified
     // number of match wins.
     public void playersAboveWins(int minimumWins) {

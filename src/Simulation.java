@@ -15,7 +15,6 @@ public class Simulation {
         random = new Random();
     }
 
-    // [Level 6] Simulate the number of matches the user chooses
     public void runSimulation(int numberOfMatches) {
 
         if (numberOfMatches <= 0) {
@@ -27,7 +26,6 @@ public class Simulation {
         for (int i = 1; i <= numberOfMatches; i++) {
             System.out.println("\nSIMULATION MATCH " + i);
 
-            // [Level 6] Bots named BotPlayer1 to BotPlayer10
             // Chose to bound the bot count and add 1 so its between 1 and 10
             int bot1Number = random.nextInt(RuleConfig.BOT_NAME_COUNT) + 1;
             int bot2Number = random.nextInt(RuleConfig.BOT_NAME_COUNT) + 1;

@@ -9,14 +9,11 @@ public class Main {
         Scanner input = new Scanner(System.in);
 
         Leaderboard leaderboard = new Leaderboard();
-
         Game game = new Game(input);
-
         Simulation simulation = new Simulation(leaderboard, input);
-
         PlayerHistory history = new PlayerHistory(leaderboard);
 
-        boolean running = true;
+        boolean running = true; // Controls the reoccurring menu
 
         System.out.println("==============================");
         System.out.println("       PAYLOAD PURSUIT");
@@ -25,7 +22,6 @@ public class Main {
         System.out.println("Initial Target: " + RuleConfig.INITIAL_TARGET);
         System.out.println("==============================");
 
-        // [Level 4] Game menu ([Level 5] adds options 4 and 6, [Level 6] adds option 3)
         while (running) {
 
             System.out.println("\n========== MAIN MENU ==========");
@@ -48,9 +44,8 @@ public class Main {
 
             int choice = input.nextInt();
             input.nextLine();
-            switch (choice) {
 
-                // [Level 4] Play Match
+            switch (choice) {
                 case 1:
                     System.out.print("Enter first player name: ");
                     String name1 = input.nextLine().trim();
@@ -80,13 +75,12 @@ public class Main {
                     String name2;
                     boolean opponentIsBot = false;
 
-                    // [Level 6] Real player vs simulated player
                     if (opponentType == 2) {
                         int botNumber = (int) (Math.random() * RuleConfig.BOT_NAME_COUNT) + 1;
                         name2 = RuleConfig.BOT_NAME_PREFIX + botNumber;
                         opponentIsBot = true;
                     } else if (opponentType == 1) {
-                        name2 = "";
+                        name2 = ""; // Create an empty name to be validated
                         boolean validName = false;
 
                         while (!validName) {
@@ -106,8 +100,7 @@ public class Main {
                         break;
                     }
 
-                    // [Level 4] Existing names carry their history and wins forward
-                    // Players are only created once everything has been checked.
+                    // Players are only created once everything has been checked
                     Player player1 = leaderboard.getOrCreatePlayer(name1, false);
                     Player player2 = leaderboard.getOrCreatePlayer(name2, opponentIsBot);
 
@@ -115,24 +108,16 @@ public class Main {
 
                     break;
 
-                // [Level 4] View Leaderboard
                 case 2:
-
                     leaderboard.displayLeaderboard();
-
                     break;
 
-                // [Level 6] Run a Simulation
                 case 3:
-
                     System.out.print("How many simulation matches? ");
 
                     if (input.hasNextInt()) {
-
                         int matches = input.nextInt();
-
                         input.nextLine();
-
                         simulation.runSimulation(matches);
 
                     } else {
@@ -142,9 +127,7 @@ public class Main {
 
                     break;
 
-                // [Level 5] Compare Two Players
                 case 4:
-
                     System.out.print("Enter first player name: ");
                     String firstName = input.nextLine().trim();
                     System.out.print("Enter second player name: ");
@@ -154,17 +137,13 @@ public class Main {
 
                     break;
 
-                // [Level 4] Search Player History
                 case 5:
-
                     System.out.print("Enter the player name to search: ");
                     String searchName = input.nextLine().trim();
                     history.searchPlayer(searchName);
                     break;
 
-                // [Level 5] List Players with > X Match Wins
                 case 6:
-
                     System.out.print("Enter minimum number of wins: ");
 
                     if (input.hasNextInt()) {
@@ -180,21 +159,17 @@ public class Main {
                         System.out.println("Invalid number.");
                         input.nextLine();
                     }
-
                     break;
 
                 case 7:
-
                     System.out.println("Exiting the program.");
                     running = false;
                     break;
 
                 default:
-
                     System.out.println("Invalid choice. Please select 1-7.");
             }
         }
-
         input.close();
     }
 

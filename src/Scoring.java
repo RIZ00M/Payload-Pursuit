@@ -1,5 +1,4 @@
 public class Scoring {
-    // [Level 1] Hand total
     // Adds up the hand with every Ace counted as 11
     public static int getRawTotal(Card[] hand, int numberOfCards) {
         int total = 0;
@@ -11,7 +10,6 @@ public class Scoring {
     }
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // [Level 3] Ace optimisation
     // Counts Aces in the hand, then tries every possibility for the best score from 11 to 1
     public static int getOptimisedTotal(Card[] hand, int numberOfCards, int target) {
         int normalTotal = getRawTotal(hand, numberOfCards);
@@ -42,7 +40,6 @@ public class Scoring {
     }
     ////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    // [Level 1] Score against the target (undershoot, overshoot penalty, perfect hit)
     public static int getRoundScore(int total, int target) {
         if (total < target) {
             return target - total;
@@ -55,7 +52,6 @@ public class Scoring {
         return RuleConfig.PERFECT_HIT_BONUS;
     }
 
-    // [Level 3] Target adjustment rules
     // Both totals under 40: next round's target is 45.
     // Both totals over 40: next round's target is 35.
     // One under and one over: stays 40.

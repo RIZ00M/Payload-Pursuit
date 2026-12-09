@@ -1,5 +1,4 @@
 public class Leaderboard {
-    // [Level 4] Runtime (in-memory) persistence of players
     // I use a linked list instead of standard array to support a dynamic sized leaderboard
     private PlayerBag players;
 
@@ -17,7 +16,6 @@ public class Leaderboard {
         return null;
     }
 
-    // [Level 4] Returning players keep their history and wins
     public Player getOrCreatePlayer(String name, boolean bot) {
         Player existing = findPlayer(name);
 
@@ -25,13 +23,15 @@ public class Leaderboard {
             return existing;
         }
 
+        // Else create a new player for the history
         Player newPlayer = new Player(name, bot);
         players.add(newPlayer);
         return newPlayer;
     }
 
-    // Ranking order: most wins, then highest win percentage, then name A-Z.
-    // Static as it only uses its parameters, so the static merge sort below can call it.
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+
+    // Ranking order: most wins, then highest win percentage, then name A-Z
     private static boolean isRankedHigher(Player a, Player b) {
         if (a.getTotalWins() != b.getTotalWins()) {
             return a.getTotalWins() > b.getTotalWins();
@@ -41,54 +41,54 @@ public class Leaderboard {
             return a.getWinPercentage() > b.getWinPercentage();
         }
 
+        // compares the acii values to see which is first alphabetically
         return a.getName().compareToIgnoreCase(b.getName()) < 0;
     }
 
-    // [Level 4] Order by most wins; [Level 5] sorting
-    // Returns a copy of the players sorted by most wins first.
+    // Returns a copy of the players sorted by most wins first
     public Player[] getSortedPlayers() {
         int playerCount = players.size();
 
-        Player[] sorted = new Player[playerCount];
+        Player[] playersList = new Player[playerCount];
 
+        // Gets players from the PlayerBag
         for (int i = 0; i < playerCount; i++) {
-            sorted[i] = players.get(i);
+            playersList[i] = players.get(i);
         }
 
-        // Merge sort: O(n log n) and stable.
-        mergeSort(sorted);
+        // Uses the mergesort
+        mergeSort(playersList);
 
-        return sorted;
+        return playersList;
     }
 
-    ////////////////////////////////////////////////////////////////////////////////////////////////
-    // [Level 5] Merge sort (divide and conquer): divide the array into two halves,
-    // sort each half, then merge the two sorted halves.
+    // sort each half, then merge the two sorted halves
 
     // Week 8 merge sorting algorithms labs
     private static void mergeSort(Player[] arr) {
         Player[] temp = new Player[arr.length];
+
+        // Array of players being sorted, temporary array, starting and end position
         mergeSort(arr, temp, 0, arr.length - 1);
     }
 
     // Recursive merge sort of arr between positions first and last.
     private static void mergeSort(Player[] arr, Player[] temp, int first, int last) {
-        if (first < last) {
+        if (first < last) { // stop when the range has one or no elements remaining
             // Approximate midpoint between first and last
             int mid = (first + last) / 2;
 
-            mergeSort(arr, temp, first, mid);
-            mergeSort(arr, temp, mid + 1, last);
-            merge(arr, temp, first, mid, last);
+            mergeSort(arr, temp, first, mid); // left half
+            mergeSort(arr, temp, mid + 1, last); // right half
+            merge(arr, temp, first, mid, last); // combines the two
         }
     }
 
     // Merge the sorted arra using a temporary array.
     private static void merge(Player[] arr, Player[] temp, int first, int mid, int last) {
-        // Pointers to the first element of each of the 3 arrays (2 source and temporary)
-        int left = first;      // first source array
-        int right = mid + 1;   // second source array
-        int k = first;         // temporary array
+        int left = first;      // current position in the left half
+        int right = mid + 1;   // current position in the right half
+        int k = first;         // next free slot in temp
 
         // While both source arrays have elements remaining to be processed
         while (left <= mid && right <= last) {
@@ -121,7 +121,6 @@ public class Leaderboard {
     }
     ////////////////////////////////////////////////////////////////////////////////////////////////
 
-    // [Level 4] Leaderboard display
     public void displayLeaderboard() {
         int playerCount = players.size();
 
@@ -135,12 +134,14 @@ public class Leaderboard {
         System.out.println("\n======== LEADERBOARD ========");
 
         System.out.printf(
+                // Print columns
                 "%-18s %-10s %-12s %-12s%n",
                 "Player", "Wins", "Matches", "Win %"
         );
 
         for (int i = 0; i < playerCount; i++) {
             System.out.printf(
+                    // Print columns
                     "%-18s %-10d %-12d %.2f%%%n",
                     sorted[i].getName(),
                     sorted[i].getTotalWins(),

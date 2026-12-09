@@ -5,7 +5,6 @@ public class Deck {
     private Card[] cards;
     private int nextCard;
 
-    // [Level 1] 52 card deck (a new one per round is created in Game.playMatch)
     public Deck() {
         cards = new Card[RuleConfig.DECK_SIZE];
 
@@ -28,7 +27,6 @@ public class Deck {
     }
 
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-    // [Level 1] Shuffle the deck
     public void shuffle() {
         Random random = new Random();
         // This uses Fisher Yates Shuffle to achieve full randomness when shuffling
@@ -47,7 +45,6 @@ public class Deck {
     }
     ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 
-    // [Level 1] Draw cards from the deck
     public Card drawCard() {
         // Firstly ensure that if there are no cards left then the program returns nothing
         if (nextCard >= cards.length) {
