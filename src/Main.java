@@ -198,7 +198,7 @@ public class Main {
         input.close();
     }
 
-    // Names starting with BotPlayer are reserved for bots.
+    // Method for ensuring nobody uses a bot name
     private static boolean isBotName(String name) {
         return name.toLowerCase().startsWith(RuleConfig.BOT_NAME_PREFIX.toLowerCase());
     }

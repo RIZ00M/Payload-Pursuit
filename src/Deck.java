@@ -1,12 +1,11 @@
 import java.util.Random;
 
 public class Deck {
-    // A standard 52 card deck, restocked and shuffled at the start of each round.
-
+    // 52 card deck, restocked and shuffled at the start of each round.
     private Card[] cards;
     private int nextCard;
 
-    // [Level 1] Standard 52-card deck (a new one per round is created in Game.playMatch)
+    // [Level 1] 52 card deck (a new one per round is created in Game.playMatch)
     public Deck() {
         cards = new Card[RuleConfig.DECK_SIZE];
 
@@ -27,27 +26,26 @@ public class Deck {
         }
         shuffle();
     }
-/// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+    /// ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     // [Level 1] Shuffle the deck
     public void shuffle() {
         Random random = new Random();
-        // Start at the last array index (51), as array indexing starts at 0.
-        // Shuffle backwards as once a card is randomly placed in its final position, it does not need moved again,
-        // leaving fewer cards to shuffle each time making it more efficient way to write this code.
-        for (int i = cards.length - 1; i > 0; i--) {
-            // Used AI Guidance to help find a solution for this problem, however wrote code myself
-            int randomNumber = random.nextInt(i + 1);
+        // This uses Fisher Yates Shuffle to achieve full randomness when shuffling
+        for (int i = 0; i < cards.length - 1; i++) {
+            // Picks one random index from the unshuffled part of the deck
+            // Because the range shrinks as cards are fixed every order is equally likely.
+            int randomNumber = i + random.nextInt(cards.length - i);
             Card temporary = cards[i];
-            // Random card goes into the original card's position.
+            // Random card goes into position i, which is now final.
             cards[i] = cards[randomNumber];
-            // Original card goes into the random card's position.
+            // Original card goes into the random cards old position.
             cards[randomNumber] = temporary;
         }
-        // Reset the next card position so the shuffled deck can be drawn from the start
+        // Next card position drawn from the start
         nextCard = 0;
     }
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
-
     // [Level 1] Draw cards from the deck
     public Card drawCard() {
         // First check if all cards have been drawn from the deck, else return null

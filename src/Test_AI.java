@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.util.Scanner;
 // CODED BY AI TO TEST MY CODE AGAINST THE SPEC
-public class Test {
+public class Test_AI {
 
     private static int passed = 0;
     private static int failed = 0;

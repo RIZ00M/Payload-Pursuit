@@ -8,7 +8,7 @@ public class RuleConfig {
     public static final int OVERSHOOT_MULTIPLIER = 3;
     public static final int PERFECT_HIT_BONUS = -4;
 
-    // Both undershoot = target goes up by this, both overshoot = target goes down by this.
+    // Both undershoot = target goes up by this, both overshoot = target goes down by this
     public static final int TARGET_SHIFT = 4;
 
     public static final int DECK_SIZE = 52;

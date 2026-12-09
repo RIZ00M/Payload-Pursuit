@@ -29,7 +29,9 @@ public class Leaderboard {
         return newPlayer;
     }
 
-    private boolean isRankedHigher(Player a, Player b) {
+    // Ranking order: most wins, then highest win percentage, then name A-Z.
+    // Static as it only uses its parameters, so the static merge sort below can call it.
+    private static boolean isRankedHigher(Player a, Player b) {
         if (a.getTotalWins() != b.getTotalWins()) {
             return a.getTotalWins() > b.getTotalWins();
         }
@@ -52,24 +54,71 @@ public class Leaderboard {
             sorted[i] = players.get(i);
         }
 
+        // Merge sort: O(n log n) and stable.
+        mergeSort(sorted);
 
-///////////////////////////////////////////////////////////////////////////////////////////////////////////
-        // Insertion sort, still temporary
-
-        for (int i = 1; i < playerCount; i++) {
-            Player current = sorted[i];
-            int x = i - 1;
-
-            while (x >= 0 && isRankedHigher(current, sorted[x])) {
-                sorted[x + 1] = sorted[x];
-                x--;
-            }
-
-            sorted[x + 1] = current;
-        }
-///////////////////////////////////////////////////////////////////////////////////////////////////////////
         return sorted;
     }
+
+    ////////////////////////////////////////////////////////////////////////////////////////////////
+    // [Level 5] Merge sort (divide and conquer): divide the array into two halves,
+    // sort each half, then merge the two sorted halves.
+
+    // Week 8 merge sorting algorithms labs
+    private static void mergeSort(Player[] arr) {
+        Player[] temp = new Player[arr.length];
+        mergeSort(arr, temp, 0, arr.length - 1);
+    }
+
+    // Recursive merge sort of arr between positions first and last.
+    private static void mergeSort(Player[] arr, Player[] temp, int first, int last) {
+        if (first < last) {
+            // Approximate midpoint between first and last
+            int mid = (first + last) / 2;
+
+            mergeSort(arr, temp, first, mid);
+            mergeSort(arr, temp, mid + 1, last);
+            merge(arr, temp, first, mid, last);
+        }
+    }
+
+    // Merge the sorted arra using a temporary array.
+    private static void merge(Player[] arr, Player[] temp, int first, int mid, int last) {
+        // Pointers to the first element of each of the 3 arrays (2 source and temporary)
+        int left = first;      // first source array
+        int right = mid + 1;   // second source array
+        int k = first;         // temporary array
+
+        // While both source arrays have elements remaining to be processed
+        while (left <= mid && right <= last) {
+            if (!isRankedHigher(arr[right], arr[left])) {
+                temp[k] = arr[left];
+                left++;
+            } else {
+                temp[k] = arr[right];
+                right++;
+            }
+            k++;
+        }
+
+        // Copy elements from the remaining source array into the temporary array
+        while (left <= mid) {
+            temp[k] = arr[left];
+            left++;
+            k++;
+        }
+        while (right <= last) {
+            temp[k] = arr[right];
+            right++;
+            k++;
+        }
+
+        // Copy the sorted temporary array values back into arr
+        for (int i = first; i <= last; i++) {
+            arr[i] = temp[i];
+        }
+    }
+    ////////////////////////////////////////////////////////////////////////////////////////////////
 
     // [Level 4] Leaderboard display
     public void displayLeaderboard() {
