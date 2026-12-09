@@ -2,15 +2,15 @@ import java.util.Random;
 import java.util.Scanner;
 
 public class Game {
-    private Scanner input;
+    private Scanner scanner;
     private Random random;
 
-    public Game(Scanner input) {
-        this.input = input;
+    public Game(Scanner scanner) {
+        this.scanner = scanner;
         random = new Random();
     }
 
-    // [Level 2] Two-player turn-based match, [Level 3] full match over all rounds
+    // [Level 2] Two player turnbased match [Level 3] full match using assigned 5 round count
     public void playMatch(Player player1, Player player2) {
 
         int target = RuleConfig.INITIAL_TARGET;
@@ -18,38 +18,41 @@ public class Game {
         int score1 = 0;
         int score2 = 0;
 
-        // [Level 2] Randomised first player selection
+        // [Level 2] Randomised first player selection, returns 0 or 1
         int firstPlayer = random.nextInt(2);
 
-        System.out.println("\n======================");
+        System.out.println("\n========================");
         System.out.println("PAYLOAD PURSUIT GAME MATCH");
-        System.out.println("=======================");
+        System.out.println("=========================");
 
-        System.out.println(player1.getName() + " vs " + player2.getName());
+        System.out.println(player1.getName() + " agaisnt " + player2.getName());
 
-        // [Level 3] Round count taken from the variant config
+        // [Level 3] Uses ROUNDS value in the ruleConfig
         for (int round = 1; round <= RuleConfig.ROUNDS; round++) {
             System.out.println("\nROUND " + round);
             System.out.println("Current target: " + target);
 
             // [Level 3] Turn order alternates each round
-            // Alternate starting player.
+            // Alternate starting player as it offsets firstPlayer by the round number and wraps to 0 or 1 with modulo
             int startingPlayer = (firstPlayer + round - 1) % 2;
 
-            Deck deck = new Deck();
+            Deck deck = new Deck(); // creates a new deck that is shuffled
 
-            // Work out who goes first and who goes second.
+            // Work out who goes first and who goes second
             Player first = player1;
             Player second = player2;
 
+            // Alternates who starts each round
             if (startingPlayer == 1) {
                 first = player2;
                 second = player1;
             }
 
-            // Each result holds: {guess, total, round score}
             System.out.println(first.getName() + " goes first.");
-            // [Level 2] Both players guess and draw in turn
+
+            //////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+            // The values of the game are then given to playTurn
             int[] firstResult = playTurn(first, deck, 0, 0, target);
 
             System.out.println(second.getName() + " goes second.");
@@ -62,6 +65,7 @@ public class Game {
             int roundScore1 = firstResult[2];
             int roundScore2 = secondResult[2];
 
+            // Results are stored in play order so back to player 1 / player 2 if player 2 went first
             if (startingPlayer == 1) {
                 total1 = secondResult[1];
                 total2 = firstResult[1];
@@ -90,8 +94,8 @@ public class Game {
                 System.out.println("Round draw");
             }
 
-            System.out.println("Running totals - " + player1.getName() + ": " + score1
-                    + ", " + player2.getName() + ": " + score2);
+            System.out.println("Running totals: " + player1.getName() + ": " + score1 +
+                    ", " + player2.getName() + ": " + score2);
 
             // [Level 3] Dynamic target adjustment
             // Update target for next round.
@@ -177,14 +181,14 @@ public class Game {
         System.out.println(player.getName() + ", enter your card guess (1-" + maxGuess + "):");
 
         while (true) {
-            if (input.hasNextInt()) {
-                guess = input.nextInt();
+            if (scanner.hasNextInt()) {
+                guess = scanner.nextInt();
 
                 if (guess >= 1 && guess <= maxGuess) {
                     return guess;
                 }
             } else {
-                input.next();
+                scanner.next();
             }
 
             System.out.println(

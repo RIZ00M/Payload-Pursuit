@@ -7,6 +7,7 @@ public class Leaderboard {
         players = new PlayerBag();
     }
 
+    // Uses a linear search to find players
     public Player findPlayer(String name) {
         for (int i = 0; i < players.size(); i++) {
             if (players.get(i).getName().equalsIgnoreCase(name)) {
