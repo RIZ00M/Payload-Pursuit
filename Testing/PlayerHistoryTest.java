@@ -7,6 +7,5 @@ public class PlayerHistoryTest {
         history.searchPlayer("Joe44");
         history.comparePlayers("Joe44", "Sam89");
         history.playersAboveWins(1);
-        System.out.println("all methods ran without crashing");
     }
 }
