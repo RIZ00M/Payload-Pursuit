@@ -12,6 +12,7 @@ public class Main {
         Game game = new Game(input);
         Simulation simulation = new Simulation(leaderboard, input);
         PlayerHistory history = new PlayerHistory(leaderboard);
+        Matchmaking matchmaking = new Matchmaking(leaderboard);
 
         boolean running = true; // Controls the reoccurring menu
 
@@ -32,6 +33,7 @@ public class Main {
             System.out.println("5. Search Player History");
             System.out.println("6. List Players with > X Match Wins");
             System.out.println("7. Exit");
+            System.out.println("8. Matchmaking");
             System.out.println("==============================");
 
             System.out.print("Enter your choice: ");
@@ -166,8 +168,14 @@ public class Main {
                     running = false;
                     break;
 
+                case 8:
+                    System.out.print("Enter your player name: ");
+                    String matchName = input.nextLine().trim();
+                    matchmaking.findOpponent(matchName);
+                    break;
+
                 default:
-                    System.out.println("Invalid choice. Please select 1-7.");
+                    System.out.println("Invalid choice. Please select 1-8.");
             }
         }
         input.close();
